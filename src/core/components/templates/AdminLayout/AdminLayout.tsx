@@ -1,0 +1,64 @@
+import { Layout } from 'antd';
+import { useTranslation } from 'react-i18next';
+import { useSelector } from 'react-redux';
+import { Outlet, useLocation } from 'react-router-dom';
+
+import AdminBreadcrumbs, {
+  BreadcrumbItem,
+} from '@app/core/components/molecules/Breadcrumb/AdminBreadcrumb';
+import { ProfileAvatar, AdminSidebar, MentorSidebar } from '@app/core/components/organisms';
+import { MENU_ITEMS_KEY } from '@app/core/constants';
+import { RootState } from '@app/core/redux/store';
+
+const AdminLayout: React.FC = () => {
+  const { t } = useTranslation();
+  const location = useLocation();
+  const role = useSelector((state: RootState) => state.auth.user?.roles?.[0]?.name || '');
+  const segments = location.pathname
+    .split('/')
+    .filter(Boolean)
+    .filter((seg) => seg !== MENU_ITEMS_KEY.DASHBOARD);
+
+  const menuItems = [
+    { key: MENU_ITEMS_KEY.DASHBOARD, label: t('ADMIN_SIDEBAR.DASHBOARD') },
+    { key: MENU_ITEMS_KEY.MENTOR, label: t('ADMIN_SIDEBAR.MENTOR') },
+    { key: MENU_ITEMS_KEY.USER, label: t('ADMIN_SIDEBAR.USER') },
+    { key: MENU_ITEMS_KEY.EXAM_SET, label: t('ADMIN_SIDEBAR.EXAM_SET') },
+    { key: MENU_ITEMS_KEY.COMPANY, label: t('ADMIN_SIDEBAR.COMPANY') },
+    { key: MENU_ITEMS_KEY.INTERVIEWER_LIST, label: t('MENTOR_SIDEBAR.INTERVIEWER_LIST') },
+    { key: MENU_ITEMS_KEY.MY_CALENDER, label: t('MENTOR_SIDEBAR.MY_CALENDER') },
+    { key: MENU_ITEMS_KEY.QUESTION_BANK, label: t('MENTOR_SIDEBAR.QUESTION_BANK') },
+    { key: MENU_ITEMS_KEY.COURSE, label: t('ADMIN_SIDEBAR.COURSE') },
+    { key: MENU_ITEMS_KEY.CREATE_COURSE, label: t('ADMIN_SIDEBAR.CREATE_COURSE') },
+    { key: MENU_ITEMS_KEY.DETAIL, label: t('BREADCRUMB.DETAIL') },
+  ];
+
+  const breadcrumbItems: BreadcrumbItem[] = [];
+  let currentPath = '';
+  segments.forEach((seg) => {
+    currentPath += `/${seg}`;
+    const found = menuItems.find((item) => item.key === seg);
+    if (found) {
+      breadcrumbItems.push({ ...found, path: currentPath });
+    } else {
+      breadcrumbItems.push({ key: seg, label: decodeURIComponent(seg), path: currentPath });
+    }
+  });
+
+  return (
+    <Layout id='admin-layout'>
+      {role === 'admin' ? <AdminSidebar /> : <MentorSidebar />}
+      <Layout className='bg-transparent'>
+        <Layout.Header className='flex items-center justify-end w-full !h-[5rem] px-6 bg-white shadow'>
+          <ProfileAvatar />
+        </Layout.Header>
+        <div className='flex items-center justify-start pl-5'>
+          <AdminBreadcrumbs items={breadcrumbItems} />
+        </div>
+        <Outlet />
+      </Layout>
+    </Layout>
+  );
+};
+
+export default AdminLayout;

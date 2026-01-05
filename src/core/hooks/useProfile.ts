@@ -1,0 +1,101 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useDispatch } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
+
+import { NAVIGATE_URL, QUERY_KEY } from '@app/core/constants';
+import { ChangePassword, UserProfile } from '@app/core/interface/user.interface';
+import { setAuth } from '@app/core/redux/features/auth/authSlice';
+import {
+  changePassword,
+  getProfileApi,
+  removeAvatarApi,
+  updateProfileApi,
+  uploadAvatarApi,
+} from '@app/core/services';
+import {
+  NotificationTypeEnum,
+  openNotificationWithIcon,
+} from '@app/core/services/notification/notificationService';
+
+export const useGetProfile = () => {
+  const dispatch = useDispatch();
+
+  return useQuery({
+    queryKey: [QUERY_KEY.PROFILE],
+    queryFn: async () => {
+      const { data } = await getProfileApi();
+      return data.data;
+    },
+
+    onSuccess: (data: UserProfile) => {
+      dispatch(setAuth(data));
+    },
+  });
+};
+
+export const useChangePassword = () => {
+  const navigate = useNavigate();
+  return useMutation(
+    async (password: ChangePassword) => {
+      const response = await changePassword(password);
+      return response.data;
+    },
+    {
+      onSuccess: ({ message }) => {
+        openNotificationWithIcon(NotificationTypeEnum.SUCCESS, message);
+        navigate(NAVIGATE_URL.SIGN_IN);
+      },
+      onError({ response }) {
+        openNotificationWithIcon(NotificationTypeEnum.ERROR, response.data.message);
+      },
+    },
+  );
+};
+
+export const useUpdateProfile = () => {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+
+  return useMutation(
+    async (user: UserProfile) => {
+      const response = await updateProfileApi(user);
+      return response.data;
+    },
+    {
+      onSuccess({ message }) {
+        queryClient.refetchQueries([QUERY_KEY.PROFILE]);
+        navigate(NAVIGATE_URL.PROFILE);
+      },
+    },
+  );
+};
+
+export const useUploadAvatar = () => {
+  const queryClient = useQueryClient();
+  return useMutation(
+    async (formData: FormData) => {
+      const response = await uploadAvatarApi(formData);
+      return response.data;
+    },
+    {
+      onSuccess({ message }) {
+        queryClient.refetchQueries([QUERY_KEY.PROFILE]);
+      },
+    },
+  );
+};
+
+export const useRemoveAvatar = () => {
+  const queryClient = useQueryClient();
+  return useMutation(
+    async (data: { identityId: string }) => {
+      const response = await removeAvatarApi(data.identityId);
+      return response.data;
+    },
+    {
+      onSuccess({ message }) {
+        queryClient.refetchQueries([QUERY_KEY.PROFILE]);
+      },
+    },
+  );
+};

@@ -1,0 +1,11 @@
+.private-layout {
+  .ant-layout {
+    min-height: 100vh;
+    overflow: hidden;
+  }
+  .ant-layout-content {
+    background: #fffbf9;
+    overflow: auto;
+    height: auto;
+  }
+}
