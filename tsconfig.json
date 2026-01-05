@@ -17,7 +17,7 @@
     "jsx": "preserve",
     "incremental": true,
     "baseUrl": "./src",
-        "ignoreDeprecations": "6.0",
+    "ignoreDeprecations": "6.0",
     "paths": {
       "@app/*": ["./*"]
     }

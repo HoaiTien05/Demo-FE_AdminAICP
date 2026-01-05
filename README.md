@@ -1,322 +1,135 @@
-<p align="center">
-  <a href="https://prettier.io/" target="blank"><img src="https://prettier.io/icon.png" height="100" alt="Prettier logo" /></a>
-  <a href="https://eslint.org/" target="blank"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/ESLint_logo.svg/648px-ESLint_logo.svg.png?20211012234406" height="100" alt="ESLint logo" /></a>
-  <a href="https://docs.docker.com/" target="blank"><img src="https://www.docker.com/wp-content/uploads/2022/03/Moby-logo.png" height="60" alt="Docker logo" /></a>
-</p>
+# AICP Admin Frontend
 
-# AICP - Frontend
+Tài liệu onboarding dành cho thực tập sinh. Mục tiêu: giúp bạn hiểu nhanh cấu trúc dự án, chạy được local, và bắt đầu làm task nhỏ an toàn.
 
-## Table of contents
+## 1) Tổng quan nhanh
 
-- [AICP - Frontend](#AICP---frontend)
-  - [Table of contents](#table-of-contents)
-  - [Getting started](#getting-started)
-    - [Prerequisites](#prerequisites)
-    - [Installation](#installation)
-  - [What's in the box ?](#whats-in-the-box-)
-    - [Commitlint](#commitlint)
-    - [Docker Compose](#docker-compose)
-    - [ESLint](#eslint)
-    - [Husky](#husky)
-    - [Lint-staged](#lint-staged)
-    - [Prettier](#prettier)
-  - [Useful Docker commands](#useful-docker-commands)
+- Stack: React 18 + Vite + TypeScript
+- UI: Ant Design, TailwindCSS, SCSS
+- State: Redux Toolkit
+- Data fetching: React Query
+- i18n: i18next
+- Routing: React Router
+- HTTP: Axios (có xử lý token/refresh token)
 
----
+## 2) Yêu cầu môi trường
 
-## Getting started
+- Node.js >= 16
+- npm hoặc yarn
+- Git
 
-These instructions will get you a copy of the project up and running on your local machine for development and testing purposes.
+## 3) Cài đặt và chạy local
 
-### Prerequisites
+```bash
+# 1. Cài dependencies
+npm i
 
-What things you need to install the software and how to install them :
+# 2. Tạo file env
+cp .env.example .env
 
-- [Git](https://git-scm.com/)
-- [Node.js](https://nodejs.org/)
-- [Docker](https://docs.docker.com/docker-for-windows/install/) or [Docker Toolbox](https://github.com/docker/toolbox/releases)
-
----
-
-### Installation
-
-1. Clone the git repository
-
-1. Go into the project directory
-
-1. Checkout working branch
-
-   ```bash
-   git checkout <branch>
-   ```
-
-1. Install NPM dependencies
-
-   ```bash
-   npm i
-   ```
-
-1. Copy `.env.example` to `.env`
-
-   ```bash
-   cp .env.example .env
-   ```
-
-1. Replace the values of the variables with your own
-
-1. Create Docker images and launch them
-
-   ```bash
-   docker-compose up -d --build
-   ```
-
----
-
-## What's in the box ?
-
-### Commitlint
-
-[commitlint](https://github.com/conventional-changelog/commitlint) checks if your commit messages meet the [conventional commit format](https://conventionalcommits.org).
-
-**Configuration file**: [`.commitlintrc.json`](./.commitlintrc.json).
-
-In general the pattern mostly looks like this:
-
-```sh
-type(scope?): subject  #scope is optional
+# 3. Chạy dev server
+yarn dev hoặc npm run dev
 ```
 
----
+Mặc định Vite sẽ chạy ở `http://localhost:5173`.
 
-### Docker Compose
+## 4) Biến môi trường
 
-**Compose file**: [`docker-compose.yml`](./docker-compose.yml).
+File mẫu: `.env.example`
 
-Containers :
+| Biến                  | Ý nghĩa                  |
+| --------------------- | ------------------------ |
+| `VITE_APP_NAME`       | Tên app hiển thị         |
+| `VITE_SHORT_APP_NAME` | Tên rút gọn              |
+| `VITE_NAME`           | Tên đầy đủ               |
+| `VITE_BASE_URL_API`   | Base URL cho API (Axios) |
+| `VITE_BACKEND_URL`    | URL backend tham khảo    |
 
-- Node 16
-- PostgreSQL 14
+Lưu ý: Vite chỉ đọc biến có prefix `VITE_`.
 
-Compose file uses `.env`.
+## 5) Scripts thường dùng
 
----
+| Lệnh                    | Mô tả            |
+| ----------------------- | ---------------- |
+| `npm run dev`           | Chạy dev server  |
+| `npm run build`         | Build production |
+| `npm run preview`       | Preview build    |
+| `npm run test`          | Vitest watch     |
+| `npm run test:no-watch` | Chạy test 1 lần  |
+| `npm run test:coverage` | Test + coverage  |
+| `npm run lint`          | ESLint           |
+| `npm run format`        | Prettier         |
+| `npm run type-check`    | TypeScript check |
 
-### ESLint
+## 6) Kiến trúc thư mục chính
 
-[ESLint](https://eslint.org/) is a fully pluggable tool for identifying and reporting on patterns in JavaScript.
+```text
+src/
+  core/               # Config, services, redux, hooks, utils
+  pages/              # Mỗi folder là một màn hình
+  assets/             # Ảnh, icon, static assets
+  router.tsx          # Cấu hình router gốc
+  main.tsx            # Entry: Provider, theme, i18n
+  main.scss           # Global styles
+```
 
-**Configuration file**: [`.eslintrc.js`](./.eslintrc.js).
+### core/
 
-For more configuration options and details, see the [configuration docs](https://eslint.org/docs/user-guide/configuring).
+- `src/core/config/axios` cấu hình Axios và xử lý refresh token
+- `src/core/services` nơi gọi API theo module
+- `src/core/redux` store + slices
+- `src/core/routes` định nghĩa route public/private
+- `src/core/locales` file i18n (`en.json`, `vi.json`)
+- `src/core/constants` các hằng số như route path, storage key
 
----
+### pages/
 
-### Husky
+Mỗi page là một màn hình (Dashboard, User, Course, ...). Thường export qua `src/pages/index.ts`.
 
-[Husky](https://github.com/typicode/husky) is a package that helps you create Git hooks easily.
+## 7) Routing
 
-**Configuration folder**: [`.husky`](./.husky/).
+- Router gốc: `src/router.tsx`
+- Public routes: `src/core/routes/public.tsx`
+- Private routes: `src/core/routes/private.tsx`
 
----
+Cách thêm màn hình mới:
 
-### Lint-staged
+1. Tạo page trong `src/pages/<NewPage>`
+2. Export trong `src/pages/index.ts`
+3. Thêm path trong `src/core/constants` (nếu có)
+4. Đăng ký route ở `src/core/routes/private.tsx` hoặc `public.tsx`
 
-[Lint-staged](https://github.com/okonet/lint-staged) is a Node.js script that allows you to run arbitrary scripts against currently staged files.
+## 8) State & Data
 
-**Configuration file**: [`.lintstagedrc.json`](./.lintstagedrc.json).
+- Redux store: `src/core/redux/store.ts`
+- Slices: `src/core/redux/features/*`
+- React Query dùng cho data fetching/caching
+- API services: `src/core/services/*`
 
----
+Axios interceptor nằm ở `src/core/config/axios/index.ts`:
 
-### Prettier
+- Tự gắn access token
+- Tự gọi refresh token khi Unauthorized
 
-[Prettier](https://prettier.io/) is an opinionated code formatter.
+## 9) i18n
 
-**Configuration file**: [`.prettierrc.json`](./.prettierrc.json).  
-**Ignore file**: [`.prettierignore`](./.prettierignore).
+- Cấu hình: `src/core/config/i18n.ts`
+- File dịch: `src/core/locales/en.json`, `src/core/locales/vi.json`
 
-For more configuration options and details, see the [configuration docs](https://prettier.io/docs/en/configuration.html).
+## 10) Styling & UI
 
----
+- Ant Design theme cấu hình ở `src/main.tsx`
+- TailwindCSS sử dụng song song với SCSS
+- Global style: `src/main.scss`
 
-## Useful Docker commands
+## 11) Quy ước làm việc
 
-1. If you want to check that all containers are up :
+- Import alias: dùng `@app/*` (theo `tsconfig.json`)
+- Giữ strict typing, không dùng `any` nếu không cần thiết
+- Chạy `npm run lint` và `npm run format` trước khi mở PR
 
-   ```bash
-   docker-compose ps
-   ```
+## 12) Khi gặp lỗi thường gặp
 
-1. Other Docker commands :
-
-   ```bash
-   # Start Docker
-   docker-compose start
-
-   # Restart Docker
-   docker-compose restart
-
-   # Stop Docker
-   docker-compose stop
-
-   # Delete all containers
-   docker rm $(docker ps -aq)
-
-   # Delete all images
-   docker rmi $(docker images -q)
-
-   # Remove all volumnes
-   docker volume prune
-   ```
-
-1. How to get a Docker container's IP address from the host ?
-
-   ```bash
-   docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' <container>
-   docker inspect $(docker ps -f name=<service> -q) | grep IPAddress
-   ```
-
----
-
-## Deploy
-
-### Step
-
-1. SSH to server
-
-2. Install node npm
-
-   ```bash
-   curl -sL https://deb.nodesource.com/setup_16.x -o /tmp/nodesource_setup.sh
-
-   nano /tmp/nodesource_setup.sh
-
-   sudo bash /tmp/nodesource_setup.sh
-
-   sudo apt install nodejs
-   ```
-
-3. Install nest cli
-   ```bash
-   sudo npm i -g @nestjs/cli
-   ```
-4. Clone source
-
-5. Install docker and docker compose
-
-   a. Install docker
-
-   ```bash
-   sudo apt update
-
-   sudo apt install apt-transport-https ca-certificates curl software-properties-common
-
-   curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo apt-key add -
-   sudo add-apt-repository "deb [arch=amd64] https://download.docker.com/linux/ubuntu focal stable"
-
-   sudo apt install docker-ce
-   ```
-
-   b. Install docker-compose
-
-   ```bash
-   sudo curl -L "https://github.com/docker/compose/releases/download/1.29.2/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose
-
-   sudo chmod +x /usr/local/bin/docker-compose
-   ```
-
-6. Make Caddyfile in root folder:
-
-   ```bash
-   touch Caddyfile
-   ```
-
-   ```bash
-   your_domain_frontend {
-      reverse_proxy   frontend:5001
-   }
-
-   your_domain_backend {
-      reverse_proxy   backend:6002
-   }
-   ```
-
-7. Make docker-compose.yml in root folder:
-
-   ```bash
-   touch docker-compose.yml
-   ```
-
-   ```bash
-   version: "3.8"
-   services:
-     frontend:
-       container_name: AICP
-       build:
-         context: ./AICP
-         dockerfile: ./docker/prod.Dockerfile
-       pull_policy: always
-       env_file:
-         - ./AICP/.env.production
-       ports:
-         - 5001:5001
-       networks:
-         - aicp
-
-     backend:
-       container_name: AICP-be
-       build:
-         context: ./AICP
-         dockerfile: ./docker/Dockerfile.product
-       pull_policy: always
-       env_file:
-         - ./AICP/.env.production
-       ports:
-         - 6002:6002
-       command: npm run start:prod
-       depends_on:
-         - db
-       networks:
-         - aicp
-       restart: unless-stopped
-
-     db:
-       image: postgres:14.4-alpine
-       container_name: AICP
-       environment:
-         POSTGRES_DB: AICP
-         POSTGRES_USER: postgres
-         POSTGRES_PASSWORD: password
-       ports:
-         - 5432:5432
-       env_file:
-         - ./AICP/.env.production
-       volumes:
-         - AICP-data:/var/lib/postgresql/data
-       restart: unless-stopped
-       networks:
-         - aicp
-
-     caddy-proxy:
-       image: caddy:2.4.3-alpine
-       restart: unless-stopped
-       ports:
-         - 80:80
-         - 443:443
-       volumes:
-         - ./Caddyfile:/etc/caddy/Caddyfile
-       depends_on:
-         - frontend
-         - backend
-       networks:
-         - aicp
-
-   volumes:
-     caddy:
-     AICP-data:
-
-   networks:
-     aicp:
-       driver: bridge
-   ```
-
-8. docker-compose up
+- API lỗi 401: kiểm tra token trong localStorage và `VITE_BASE_URL_API`
+- Không load được trang: kiểm tra route đã đăng ký đúng `public/private`
+- i18n không đổi ngôn ngữ: kiểm tra `localStorage` key và file dịch
